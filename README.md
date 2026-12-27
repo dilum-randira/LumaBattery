@@ -4,7 +4,9 @@ An offline Windows 11 x64 battery dashboard with light and dark themes. Uses a W
 
 ## Try the preview
 
-Download **LumaBattery-Windows-x64** from the latest successful [Windows build](../../actions/workflows/windows.yml). Extract the ZIP and choose the portable EXE or the per-user Setup installer. Quit an older version before updating. These unsigned builds use the Microsoft Visual C++ x64 runtime. Verify the checksums and scan before running.
+[Download Setup](https://github.com/dilum-randira/LumaBattery/releases/download/v0.2.0/LumaBattery-Setup.exe) · [Download Portable](https://github.com/dilum-randira/LumaBattery/releases/download/v0.2.0/LumaBattery-Portable.exe) · [SHA-256 checksums](https://github.com/dilum-randira/LumaBattery/releases/download/v0.2.0/SHA256SUMS.txt)
+
+Choose Setup for a per-user installation or Portable to run directly. Quit an older version before updating. These unsigned builds use the Microsoft Visual C++ x64 runtime. Verify the checksums and scan before running.
 
 ## Everyday tools
 
