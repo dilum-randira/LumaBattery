@@ -1,0 +1,41 @@
+name: Windows preview
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Enable x64 developer tools
+        run: |
+          $vs = & 'C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe' -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          "$vs" | Set-Content vs.txt
+      - name: Test and compile
+        shell: cmd
+        run: |
+          set /p VSROOT=<vs.txt
+          call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=x64 || exit /b 1
+          cargo test || exit /b 1
+          cargo build --release || exit /b 1
+      - name: Smoke test and package
+        run: |
+          $p = Start-Process .\target\release\LumaBattery.exe -ArgumentList '--self-test' -Wait -PassThru
+          if ($p.ExitCode) { throw 'Window check failed' }
+          mkdir dist
+          Copy-Item target/release/LumaBattery.exe dist/LumaBattery-Portable.exe
+          & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' setup.iss
+          if ($LASTEXITCODE) { throw 'Packaging failed' }
+          cd dist
+          Get-ChildItem *.exe | ForEach-Object {
+            Write-Host "$($_.Name) $($_.Length) bytes"
+            "$((Get-FileHash $_.FullName).Hash)  $($_.Name)"
+          } | Set-Content SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LumaBattery-Windows-x64
+          path: dist/
+          if-no-files-found: error
