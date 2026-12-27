@@ -1,31 +1,23 @@
-# LumaBattery
+# LumaBattery 0.2.0
 
-A small offline battery dashboard for Windows 11 x64. **0.1.0 developer preview.**
-
-**Charge** tells you how full the battery is today. **Estimated health** compares its current full-charge capacity with its original design capacity. A laptop can show 100% charge and 80% health at the same time.
+An offline Windows 11 x64 battery dashboard with light and dark themes. Uses a Windows acrylic backdrop where available and a tinted fallback elsewhere.
 
 ## Try the preview
 
-Open the latest successful [Windows preview run](../../actions/workflows/windows.yml) and download the LumaBattery-Windows-x64 artifact while signed in. Extract the ZIP and choose one file.
+Download **LumaBattery-Windows-x64** from the latest successful [Windows build](../../actions/workflows/windows.yml). Extract the ZIP and choose the portable EXE or the per-user Setup installer. Quit an older version before updating. These unsigned builds use the Microsoft Visual C++ x64 runtime. Verify the checksums and scan before running.
 
-- **LumaBattery-Portable.exe** runs directly.
-- **LumaBattery-Setup.exe** installs for your Windows account. Remove it through Installed apps.
+## Everyday tools
 
-These builds are unsigned. Check the SHA-256 hashes and scan locally. Keep Windows protections enabled.
+- **Overview** separates current charge from estimated health. Health is full capacity divided by design capacity. The 80% comparison is descriptive, not a safety diagnosis. Runtime uses the driver's estimate or current discharge rate, which changes with workload. Press F5 to refresh or Right Arrow to change packs.
+- **Trends** charts the latest 120 power samples while running (15-second intervals) and the first valid health reading on each of up to 30 recorded days. Positive watts mean charging. Unsupported sensors show Unavailable. Relative units cannot give absolute energy or power.
+- **Tools** lets you set an 80%, 90% or 100% plug-in reminder and a separate 20% discharge alert. Notifications depend on Windows settings and only apply to the selected battery while running. Minimize to the notification area and click the icon to restore. Close exits. Reminders cannot stop charging.
+- **Drain test** measures total laptop consumption. Unplug, start, maintain a consistent workload for at least five minutes, then finish. Avoid sleep and reconnecting. Average watts = energy loss (Wh) × 3600 / elapsed seconds. Short runs and coarse readings can be inaccurate. Results stay on screen for this session.
+- **Export CSV** saves daily capacity records. Clear history removes the selected pack's local records. Recording resumes on the next timed refresh. Windows power settings opens the system settings page.
 
-## Reading the dashboard
+## Local data
 
-- Press **F5** to refresh or **Right Arrow** to switch batteries. The dashboard checks every 15 seconds when visible.
-- Positive power means energy entering the battery. Negative means discharge. This is battery flow, not an individual app's power draw.
-- Windows battery drivers supply all values. Unsupported fields display **Unavailable**. Zero cycle count is ambiguous and treated as unavailable. Relative-capacity devices do not show absolute energy or wattage.
-- Full charge divided by design capacity gives estimated health. Calibration and firmware can affect it. Values above 100% are retained, with wear floored at zero.
-
-## Privacy and limitations
-
-No network client, telemetry, startup entry, history database or charging controls. The app reads battery devices and keeps the latest results in memory. Close the window to exit. The installer creates program files, a shortcut and an uninstall entry.
-
-This preview needs physical laptop testing. It has no tray mode, notifications, history or report export yet.
+Theme, alerts and daily history are kept in `HKCU\Software\LumaBattery` across restarts and uninstall. Pack grouping uses slot, model and design capacity. Identical replacement packs can share history. Live power samples are held in memory. No network client, telemetry, startup registration or background service.
 
 ## Build
 
-Use a Visual Studio x64 developer prompt, Windows SDK and stable MSVC Rust. Run `cargo test`, then `cargo build --release`. Run `iscc setup.iss` with Inno Setup 6 to package the installer. Rust handles capacity calculations. The native C component uses Windows SetupAPI, battery queries and GDI. No third-party Rust crates are required.
+Use an x64 Visual Studio developer prompt with Windows SDK and MSVC Rust. Run `cargo test` and `cargo build --release`. Package with Inno Setup 6 using `iscc setup.iss`. The smoke test uses synthetic values only in a hidden test window. Physical battery, notification and visual testing are still needed.

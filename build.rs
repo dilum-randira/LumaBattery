@@ -7,7 +7,7 @@ fn main() {
         .arg(format!("/Fo{path}/windows.obj")).status().expect("Use an x64 Visual Studio developer shell");
     assert!(status.success());
     println!("cargo:rustc-link-arg={path}/windows.obj");
-    for lib in ["user32", "gdi32", "setupapi", "kernel32"] {
+    for lib in ["user32", "gdi32", "setupapi", "kernel32", "dwmapi", "shell32", "comdlg32", "advapi32"] {
         println!("cargo:rustc-link-lib={lib}");
     }
 }

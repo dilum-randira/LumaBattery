@@ -58,3 +58,19 @@ mod tests {
         assert_eq!(wear(80.0), 20.0);
     }
 }
+
+#[no_mangle]
+pub extern "C" fn average_watts(used_wh: f64, seconds: f64) -> f64 {
+    if seconds < 60.0 || used_wh <= 0.0 || !used_wh.is_finite() || !seconds.is_finite() {
+        return -1.0;
+    }
+    used_wh * 3600.0 / seconds
+}
+
+#[test]
+fn discharge_rate() {
+    assert_eq!(average_watts(5.0, 1800.0), 10.0);
+    assert_eq!(average_watts(0.01, 10.0), -1.0);
+    assert_eq!(average_watts(-1.0, 120.0), -1.0);
+    assert_eq!(average_watts(f64::NAN, 300.0), -1.0);
+}
